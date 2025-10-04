@@ -1,0 +1,172 @@
+﻿<Window x:Class="WordCounterApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WordCounterApp"
+        mc:Ignorable="d"
+                Title="Word Counter" Height="650" Width="900"
+        Background="#1F2430">
+
+    <!-- Window/App-wide Styles -->
+    <Window.Resources>
+        <!-- Style for the statistic numbers (0) -->
+        <Style x:Key="StatisticValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#E0E6F0"/>
+            <Setter Property="Margin" Value="0,10,0,5"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Style for the statistic labels (WORDS, CHARACTERS, etc.) -->
+        <Style x:Key="StatisticLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#9AA3B5"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Style for the statistic card icons -->
+        <Style x:Key="StatisticIcon" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <!-- 
+            *** FIX APPLIED HERE: CornerRadius property removed from TextBlock style. ***
+            The CornerRadius is correctly applied to the Border element in the ItemTemplate. 
+            <Setter Property="CornerRadius" Value="8"/> 
+            -->
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Margin" Value="15,0,0,0"/>
+        </Style>
+
+        <!-- Style for the main content panels (Input/Statistics) -->
+        <Style x:Key="PanelHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#E0E6F0"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Header -->
+            <RowDefinition Height="*"/>
+            <!-- Input Text Area -->
+            <RowDefinition Height="Auto"/>
+            <!-- Statistics Header -->
+            <RowDefinition Height="Auto"/>
+            <!-- Statistics Cards -->
+        </Grid.RowDefinitions>
+
+        <!-- 1. Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <!-- Simple Calculator Icon (using Segoe MDL2 Assets) -->
+            <TextBlock FontSize="28" Foreground="#FF9800" VerticalAlignment="Center" Margin="0,0,10,0"
+                       Text="🧾"/>
+            <TextBlock Text="Word Counter" FontSize="28" FontWeight="Bold" Foreground="#E0E6F0"/>
+        </DockPanel>
+
+        <!-- 2. Input Text Area Panel -->
+        <Border Grid.Row="1" Background="#2A303C" CornerRadius="10" Padding="15" Margin="0,0,0,20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Input Header and Actions -->
+                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <!-- Clear Button (Trash icon) -->
+                        <Button Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}" 
+                                Click="ClearText_Click" Margin="0,0,5,0" ToolTip="Clear Text">
+                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" Foreground="#9AA3B5" FontSize="16"/>
+                        </Button>
+                        <!-- Copy Button (Clipboard icon) -->
+                        <Button Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}" 
+                                Click="CopyText_Click" ToolTip="Copy Text to Clipboard">
+                            <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" Foreground="#9AA3B5" FontSize="16"/>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="Input Text" Style="{StaticResource PanelHeader}"/>
+                </DockPanel>
+
+                <!-- Input TextBox -->
+                <TextBox Grid.Row="1" 
+                         x:Name="InputTextBox" 
+                         Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}" 
+                         AcceptsReturn="True" 
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         Background="#1F2430"
+                         Foreground="#E0E6F0"
+                         BorderBrush="#3B4450"
+                         BorderThickness="1"
+                         Padding="10"
+                         FontSize="16"
+                         CaretBrush="#E0E6F0"
+                         TextChanged="InputTextBox_TextChanged">
+                    <TextBox.Resources>
+                        <Style TargetType="{x:Type Border}">
+                            <Setter Property="CornerRadius" Value="5"/>
+                        </Style>
+                    </TextBox.Resources>
+                    <!-- Placeholder Text -->
+                    <TextBox.ToolTip>
+                        <TextBlock Text="Paste or type your text here..."/>
+                    </TextBox.ToolTip>
+                </TextBox>
+
+            </Grid>
+        </Border>
+
+        <!-- 3. Statistics Header -->
+        <TextBlock Grid.Row="2" Text="Statistics" Style="{StaticResource PanelHeader}" Margin="0,0,0,10"/>
+
+        <!-- 4. Statistics Cards: Refactored to use ItemsControl with a UniformGrid ItemsPanel -->
+        <ItemsControl Grid.Row="3" ItemsSource="{Binding Statistics}" MinHeight="150">
+
+            <!-- ItemsPanel defines the layout for the collection (a 5-column UniformGrid) -->
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="5"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <!-- ItemTemplate defines the visual appearance of each StatisticItem -->
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="#2A303C" CornerRadius="10" Margin="5" Padding="10" Width="Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <!-- Icon Placeholder -->
+                            <Border Width="40" Height="40" CornerRadius="8" Padding="0,10,0,0" 
+                                    HorizontalAlignment="Left" Margin="5,0,0,10"
+                                    Background="{Binding IconColor}">
+                                <TextBlock Text="{Binding IconGlyph}" Style="{StaticResource StatisticIcon}" 
+                                           Foreground="White" FontFamily="Segoe MDL2 Assets" Margin="0" Padding="0"/>
+                            </Border>
+
+                            <!-- Value -->
+                            <TextBlock Text="{Binding Value}" Style="{StaticResource StatisticValue}"/>
+
+                            <!-- Label -->
+                            <TextBlock Text="{Binding Label}" Style="{StaticResource StatisticLabel}" Margin="0,0,0,5"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+
+        </ItemsControl>
+
+    </Grid>
+</Window>
+
